@@ -45,17 +45,14 @@ AVaelenLand::AVaelenLand()
 	Walls->bUseAsyncCooking = false;
 	Walls->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 	Walls->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-	// The project's tile material when it exists on this disk (VaelenViewActor
-	// takes it the same way); the engine's own vertex-colour material
-	// otherwise, which is the asset-free default ADR-0157 asks for and a
-	// BELIEF until S2 sees a coloured hill.
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Tile(TEXT("/Game/M_VaelenTile.M_VaelenTile"));
-	// 23.01: the ground's own material when the commandlet has written it -
-	// the vertex colour under a rock mask on the slopes and a grain of noise;
-	// the tile material of 13.x, then the engine's, when it has not.
+	// 23.01: the ground's own material, written by the commandlet - the
+	// vertex colour under a rock mask on the slopes and a grain of noise; the
+	// engine's vertex-colour material when it has not been written. The 13.x
+	// tile material (/Game/M_VaelenTile) was never made: asking for it put an
+	// error and a dialog on every launch (S5), so it is no longer asked for.
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Ground(
 		TEXT("/Game/Vaelen/Materials/M_Ground.M_Ground"));
-	Paint = Ground.Succeeded() ? Ground.Object : (Tile.Succeeded() ? Tile.Object : nullptr);
+	Paint = Ground.Succeeded() ? Ground.Object : nullptr;
 }
 
 namespace
@@ -453,9 +450,20 @@ void AVaelenLand::OnViewsTaken()
 			break;
 		}
 	}
+	// The walk's sun never stands under a quarter of the waking day (S5,
+	// 2026-12-10): a day turned opens at its first hour, the sun on the
+	// horizon and the walk in the night's light, which the sitting took for
+	// a broken renderer. For the eye only - the life's hours, the kernel's
+	// sun and every digest of them are untouched; the HUD still counts the
+	// hours from the first.
+	Vaelen::View::LifeView Seen = Life;
+	if (Seen.Awake != 0u && Seen.Spent < Seen.Awake / 4u)
+	{
+		Seen.Spent = Seen.Awake / 4u;
+	}
 	for (TActorIterator<AVaelenSky> It(Level); It; ++It)
 	{
-		It->Aim(Vaelen::Scene::SunOfLife(Row, G.Height, World->Climate().Day, Life), 2u * Row < G.Height);
+		It->Aim(Vaelen::Scene::SunOfLife(Row, G.Height, World->Climate().Day, Seen), 2u * Row < G.Height);
 		It->Recapture();
 	}
 }

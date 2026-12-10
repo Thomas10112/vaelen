@@ -9993,3 +9993,13 @@ roll -90. The whole log of the first launch, read end to end:
   edges - the upload softens the colours over half a tile each way
   (`SoftColours`, UE side only; a faint seam where chunks meet).
   UNVERIFIED until the next launch.
+- b127959 + 3adb54a CONFIRMED (S5, 10:45): green lit grass, the ground's
+  colours soft across tiles, blue sky and sun. The first clean picture of
+  the walk. Seen still: the scene bright to washed out at noon, the figures
+  black at a distance.
+- Then: the walk's sun never under a quarter of the waking day (eye only,
+  `OnViewsTaken`; the kernel's sun and digests untouched), and
+  /Game/M_VaelenTile no longer asked for (VaelenLand drops it,
+  VaelenViewActor takes M_Ground; check_cook's control follows). UNVERIFIED.
+- Next: the first packaged Development build (RunUAT BuildCookRun, then
+  check_cook on the package).

@@ -23,7 +23,8 @@ What is required, and where it comes from:
   - the executable, Development (`<project>.exe` under Binaries/<platform>) or
     Shipping (`<project>-<platform>-Shipping.exe`), in the NonUFS manifest.
 What is optional, and said: every `/Game/<path>.<name>` the code names - the
-project's own assets, which the code falls back from when absent (M_VaelenTile).
+project's own assets, which the code falls back from when absent (M_Ground and the
+23.01 materials; M_VaelenTile was never made and is no longer asked for, S5).
 """
 
 import argparse
@@ -151,7 +152,7 @@ def self_test(root=ROOT):
         "Engine/Content/BasicShapes/{}.uasset".format(s) in required for s in ("Cube", "Cone", "Cylinder", "Sphere")),
         str(required))
     expect("the default map is required", any(p.endswith(".umap") for p in required), str(required))
-    expect("the project's tile material is optional", any("M_VaelenTile" in p for p in optional), str(optional))
+    expect("the project's own materials are optional", any("M_Ground" in p for p in optional), str(optional))
 
     with tempfile.TemporaryDirectory() as tmp:
         def write(ufs, non):

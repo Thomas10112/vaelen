@@ -328,7 +328,11 @@ AVaelenViewActor::AVaelenViewActor()
 	// so closing the editor takes the actor and the assignment with it, and the
 	// next run comes back grey with no hint why. A setting a user must redo
 	// after every restart is a setting that will be wrong most of the time.
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Paint(TEXT("/Game/M_VaelenTile.M_VaelenTile"));
+	// S5 (2026-12-10): /Game/M_VaelenTile was never made and its lookup put an
+	// error dialog on every launch; the ground's vertex-colour material of
+	// 23.01 stands in, the same paint the walk uses.
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Paint(
+		TEXT("/Game/Vaelen/Materials/M_Ground.M_Ground"));
 	if (Paint.Succeeded())
 	{
 		TileMaterial = Paint.Object;
