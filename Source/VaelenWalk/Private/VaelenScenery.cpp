@@ -547,12 +547,15 @@ void AVaelenScenery::Regrow()
 				Tint.G += (0.94f - Tint.G) * Snow;
 				Tint.B += (0.96f - Tint.B) * Snow;
 			}
-			// Two crossed blades: the plane stood up (pitch 90), as tall as
-			// Height, a quarter as wide; the second turned a right angle.
+			// Two crossed blades: the plane stood up on its X axis (roll 90) so
+			// its V runs up the blade - M_Leaf tapers and bends along V - as
+			// tall as Height, a quarter as wide; the second turned a right
+			// angle. S5 (2026-12-10) saw pitch 90: V lay along the ground and
+			// every blade was a triangle on its side.
 			for (int32 Cross = 0; Cross < 2; ++Cross)
 			{
-				const FTransform Where(FRotator(90.0, Yaw + 90.0 * Cross, 0.0), FVector(X, Y, Z + Height * 50.0),
-									   FVector(Height, Height * 0.25, 1.0));
+				const FTransform Where(FRotator(0.0, Yaw + 90.0 * Cross, 90.0), FVector(X, Y, Z + Height * 50.0),
+									   FVector(Height * 0.25, Height, 1.0));
 				const int32 Index = Blades->AddInstance(Where);
 				Blades->SetCustomDataValue(Index, 0, Tint.R);
 				Blades->SetCustomDataValue(Index, 1, Tint.G);

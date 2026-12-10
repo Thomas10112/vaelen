@@ -9935,3 +9935,17 @@ graph with a lerp and a noise wired by pin name. Those four pins are now set
 on the nodes themselves (`Mixed->A.Expression = Vertex`, ...), and `Wire`
 names the pin and the node when a connection is refused, so a third refusal
 says where.
+### S5 played, 2026-12-10: the first walk with the materials, and three things it showed
+Build b1210 (44bbb38, Tools/engine_builds.txt) compiled the whole engine
+tree, Phase 23 included: the 44 beliefs of 23.01-23.07 are dropped from
+`Tools/shim_beliefs.txt`. The commandlet saved 4 of 4 (146f65d, the
+project's first assets). The walk ran under `-game`: Enter on the title page,
+a world, a house, the hills under the dawn - and, in the owner's two
+screenshots:
+| seen | cause | fixed by |
+|---|---|---|
+| the grass as black triangles lying on their sides | the blade's plane stood up by pitch 90 put M_Leaf's V (taper and wind) along the ground | roll 90 and the scale's axes swapped (`AVaelenScenery`); UNVERIFIED until the next launch says the tips point up |
+| F5 in the pause page turned the screen to shader complexity | the engine's own F1-F5 view-mode debug bindings, live in every non-Shipping build | `!DebugExecBindings=ClearArray` in DefaultInput.ini |
+| "LIGHTING NEEDS TO BE REBUILT (1 unbuilt object)" | the sky light's default mobility, Stationary | the sky light Movable (`AVaelenSky`) |
+The scene is dark at launch by design (day 0 opens at dawn, two lux); the
+Look lines, `stat unit` and the two shots are still to come back.

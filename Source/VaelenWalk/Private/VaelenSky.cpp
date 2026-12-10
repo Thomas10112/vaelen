@@ -43,6 +43,9 @@ AVaelenSky::AVaelenSky()
 	Light = CreateDefaultSubobject<USkyLightComponent>(TEXT("Light"));
 	Light->SetupAttachment(Sun);
 	Light->bRealTimeCapture = true;
+	// Movable: the engine's default is Stationary, which asks for baked
+	// light this project never bakes ("LIGHTING NEEDS TO BE REBUILT", S5).
+	Light->SetMobility(EComponentMobility::Movable);
 	Air = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Air"));
 	Air->SetupAttachment(Sun);
 	// The air (23.03): thinner than 19.06's 0.02, which greyed the far ring

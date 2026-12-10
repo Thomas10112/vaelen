@@ -20,3 +20,4 @@ b0914  2026-09-14  bca6745  RECONSTRUCTED  13.09: AVaelenViewActor built and run
 b0916  2026-09-16  9059709  RECONSTRUCTED  14.08-14.10: VaelenGame and VaelenUI built and run; the 83-day month played and written
 b0921  2026-09-21  867a129  RECONSTRUCTED  15.10: the look handed to the door each day; the 142-day lived walk written
 b1001  2026-10-01  d96a418  RECONSTRUCTED  27.build: the owner built the repair of 3ee975a and played Esvuhurdu, bound, 67 days from the title page (PIE, play mode); the climate line agrees with the headless twin
+b1210  2026-12-10  44bbb38  RECONSTRUCTED  S5: the owner built the tip in C:\Dev\vaelen (rev-parse 2fdea78 printed, then three fix pulls), Result: Succeeded; the materials commandlet saved 4 of 4, committed as 146f65d; the walk launched under -game
