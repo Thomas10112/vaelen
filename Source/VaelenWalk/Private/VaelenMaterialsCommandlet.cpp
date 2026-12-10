@@ -48,6 +48,9 @@ namespace
 		return Cast<T>(UMaterialEditingLibrary::CreateMaterialExpression(M, T::StaticClass(), X, Y));
 	}
 
+	/// A pin is named as the material graph shows it, and the graph shows a
+	/// node's lone `Input` pin with no name: wire those with TEXT("").
+	/// Found at S5 (2026-12-10): "Input" refused every single-input node.
 	bool Wire(UMaterialExpression* From, UMaterialExpression* To, const TCHAR* Input)
 	{
 		return UMaterialEditingLibrary::ConnectMaterialExpressions(From, TEXT(""), To, Input);
@@ -106,11 +109,11 @@ namespace
 		UMaterialExpressionAdd* Base = Node<UMaterialExpressionAdd>(M, -150, -100);
 		UMaterialExpressionConstant* Rough = Scalar(M, 0.9f, -150, 200);
 		bool bOk = true;
-		bOk &= Wire(Normal, Up, TEXT("Input"));
-		bOk &= Wire(Up, Slope, TEXT("Input"));
+		bOk &= Wire(Normal, Up, TEXT(""));
+		bOk &= Wire(Up, Slope, TEXT(""));
 		bOk &= Wire(Slope, Past, TEXT("A"));
 		bOk &= Wire(Past, Steeper, TEXT("A"));
-		bOk &= Wire(Steeper, Mask, TEXT("Input"));
+		bOk &= Wire(Steeper, Mask, TEXT(""));
 		bOk &= Wire(Vertex, Mixed, TEXT("A"));
 		bOk &= Wire(Rock, Mixed, TEXT("B"));
 		bOk &= Wire(Mask, Mixed, TEXT("Alpha"));
@@ -232,16 +235,16 @@ namespace
 		Flat->G = 0.0f;
 		UMaterialExpressionAppendVector* Offset = Node<UMaterialExpressionAppendVector>(M, -350, 500);
 		bool bOk = true;
-		bOk &= Wire(UV, U, TEXT("Input"));
-		bOk &= Wire(UV, V, TEXT("Input"));
+		bOk &= Wire(UV, U, TEXT(""));
+		bOk &= Wire(UV, V, TEXT(""));
 		bOk &= Wire(U, Centred, TEXT("A"));
-		bOk &= Wire(Centred, Side, TEXT("Input"));
-		bOk &= Wire(V, Down, TEXT("Input"));
+		bOk &= Wire(Centred, Side, TEXT(""));
+		bOk &= Wire(V, Down, TEXT(""));
 		bOk &= Wire(Down, Width, TEXT("A"));
 		bOk &= Wire(Width, Inside, TEXT("A"));
 		bOk &= Wire(Side, Inside, TEXT("B"));
 		bOk &= Wire(Inside, Sharp, TEXT("A"));
-		bOk &= Wire(Sharp, Cut, TEXT("Input"));
+		bOk &= Wire(Sharp, Cut, TEXT(""));
 		bOk &= Property(Cut, MP_OpacityMask);
 		bOk &= Wire(Channel[0], RG, TEXT("A"));
 		bOk &= Wire(Channel[1], RG, TEXT("B"));
@@ -249,11 +252,11 @@ namespace
 		bOk &= Wire(Channel[2], RGB, TEXT("B"));
 		bOk &= Property(RGB, MP_BaseColor);
 		bOk &= Property(Rough, MP_Roughness);
-		bOk &= Wire(Where, WX, TEXT("Input"));
+		bOk &= Wire(Where, WX, TEXT(""));
 		bOk &= Wire(WX, Phase, TEXT("A"));
 		bOk &= Wire(Phase, Swing, TEXT("A"));
 		bOk &= Wire(Now, Swing, TEXT("B"));
-		bOk &= Wire(Swing, Wave, TEXT("Input"));
+		bOk &= Wire(Swing, Wave, TEXT(""));
 		bOk &= Wire(Wave, ByHeight, TEXT("A"));
 		bOk &= Wire(V, ByHeight, TEXT("B"));
 		bOk &= Wire(ByHeight, Bend, TEXT("A"));

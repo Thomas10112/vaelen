@@ -9923,3 +9923,10 @@ Both writes (M_Flat, M_Leaf) now set `ConstDefaultValue`. Editor-only code:
 the headless parse never sees this file, so no shim name moves. Two earlier
 non-code stops on the same sitting, for the record: a stale `VAELEN_UE_ROOT`
 pointing at the old engine folder, and Live Coding held by an open editor.
+The build then went green (`Result: Succeeded`, the commandlet the only unit
+left to compile). The commandlet's first run saved M_Water and M_Flat and
+refused M_Ground and M_Leaf ("the graph could not be wired"): the two graphs
+with single-input nodes. `UMaterialEditingLibrary::ConnectMaterialExpressions`
+matches a pin by the name the graph shows, and the graph shows a lone
+`Input` pin unnamed, so `TEXT("Input")` matched nothing; the ten such wires
+now pass `TEXT("")`.
