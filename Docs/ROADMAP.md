@@ -9930,3 +9930,8 @@ with single-input nodes. `UMaterialEditingLibrary::ConnectMaterialExpressions`
 matches a pin by the name the graph shows, and the graph shows a lone
 `Input` pin unnamed, so `TEXT("Input")` matched nothing; the ten such wires
 now pass `TEXT("")`.
+Second run: M_Leaf saved (26 expressions), M_Ground still refused - the one
+graph with a lerp and a noise wired by pin name. Those four pins are now set
+on the nodes themselves (`Mixed->A.Expression = Vertex`, ...), and `Wire`
+names the pin and the node when a connection is refused, so a third refusal
+says where.

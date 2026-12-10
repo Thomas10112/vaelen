@@ -53,7 +53,13 @@ namespace
 	/// Found at S5 (2026-12-10): "Input" refused every single-input node.
 	bool Wire(UMaterialExpression* From, UMaterialExpression* To, const TCHAR* Input)
 	{
-		return UMaterialEditingLibrary::ConnectMaterialExpressions(From, TEXT(""), To, Input);
+		const bool bOk = UMaterialEditingLibrary::ConnectMaterialExpressions(From, TEXT(""), To, Input);
+		if (!bOk)
+		{
+			UE_LOG(LogVaelenMaterials, Error, TEXT("LogVaelenMaterials: no pin '%s' on %s (from %s)"), Input,
+				   *To->GetClass()->GetName(), *From->GetClass()->GetName());
+		}
+		return bOk;
 	}
 
 	bool Property(UMaterialExpression* From, EMaterialProperty What)
@@ -114,10 +120,12 @@ namespace
 		bOk &= Wire(Slope, Past, TEXT("A"));
 		bOk &= Wire(Past, Steeper, TEXT("A"));
 		bOk &= Wire(Steeper, Mask, TEXT(""));
-		bOk &= Wire(Vertex, Mixed, TEXT("A"));
-		bOk &= Wire(Rock, Mixed, TEXT("B"));
-		bOk &= Wire(Mask, Mixed, TEXT("Alpha"));
-		bOk &= Wire(Where, Grain, TEXT("Position"));
+		// The lerp's and the noise's pins are set on the node itself: wired by
+		// name they refused at S5 (2026-12-10), the one graph of four that did.
+		Mixed->A.Expression = Vertex;
+		Mixed->B.Expression = Rock;
+		Mixed->Alpha.Expression = Mask;
+		Grain->Position.Expression = Where;
 		bOk &= Wire(Mixed, Base, TEXT("A"));
 		bOk &= Wire(Grain, Base, TEXT("B"));
 		bOk &= Property(Base, MP_BaseColor);
