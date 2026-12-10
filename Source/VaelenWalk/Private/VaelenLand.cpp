@@ -58,6 +58,29 @@ AVaelenLand::AVaelenLand()
 	Paint = Ground.Succeeded() ? Ground.Object : (Tile.Succeeded() ? Tile.Object : nullptr);
 }
 
+namespace
+{
+	/// The kernel's triangles, each turned the other way round for Unreal.
+	/// Terrain.h winds them counter-clockwise seen from above in its
+	/// right-handed frame, and called that a BELIEF until a sitting looked
+	/// (19.05). S5 looked (2026-12-10): the ground was never drawn from above,
+	/// on the first day or after - viewmode unlit showed the sky under the
+	/// horizon round the walker, the far hills seen from beneath, the walker
+	/// standing on the collision all along. Unreal culled every triangle the
+	/// kernel faced up. The kernel's lists, and every digest of them, stay
+	/// as they are; only the upload swaps each triangle's last two corners.
+	void AddTriangles(const std::vector<Vaelen::uint32>& From, TArray<int32>& Into)
+	{
+		Into.Reserve(Into.Num() + static_cast<int32>(From.size()));
+		for (size_t T = 0; T + 2u < From.size(); T += 3u)
+		{
+			Into.Add(static_cast<int32>(From[T]));
+			Into.Add(static_cast<int32>(From[T + 2u]));
+			Into.Add(static_cast<int32>(From[T + 1u]));
+		}
+	}
+} // namespace
+
 bool AVaelenLand::Build(const Vaelen::Scene::Ground& G, const Vaelen::View::ClimateView& Climate, uint32 Region)
 {
 	// Region 0 is nobody's (the review of 2026-09-27): to the scene it means
@@ -155,10 +178,7 @@ void AVaelenLand::Upload(const Vaelen::Scene::Ground& G, const Vaelen::View::Cli
 								 static_cast<float>(V.B) / 255.0f, 1.0f));
 		Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 	}
-	for (const Vaelen::uint32 Index : Cut.Triangles)
-	{
-		Triangles.Add(static_cast<int32>(Index));
-	}
+	AddTriangles(Cut.Triangles, Triangles);
 	Mesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, Normals, UV0, Colours, Tangents, Near);
 	// A material PER SECTION (19.11b): a procedural mesh takes one for each,
 	// and a section without one is drawn with the engine's default, which
@@ -208,10 +228,7 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 									 static_cast<float>(V.B) / 255.0f, 1.0f));
 			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 		}
-		for (const Vaelen::uint32 Index : Snowed.Triangles)
-		{
-			Triangles.Add(static_cast<int32>(Index));
-		}
+		AddTriangles(Snowed.Triangles, Triangles);
 		Mesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, Normals, UV0, Colours, Tangents, true);
 		Mesh->SetMaterial(Section, PaintFor());
 	}

@@ -9976,3 +9976,11 @@ roll -90. The whole log of the first launch, read end to end:
   the material, the light does not. Open; needs a lit screenshot at a high
   sun once the ground draws again.
 - `stat unit`: Frame 28-33 ms lit (GPU-bound), 5.5 ms unlit.
+- Correction, same day: the near ground was NEVER drawn, day 1 included.
+  `chunks 4` is the whole 128 map, so the far hills seen were the same mesh,
+  seen from beneath. The 19.05 BELIEF on the winding (Terrain.h,
+  counter-clockwise from above) is refuted: Unreal culled every ground
+  triangle from above, and the sea plane wound the same way. The upload now
+  swaps each triangle's last two corners (`AddTriangles`, VaelenLand.cpp) and
+  the water quads follow; the kernel's lists and digests are unchanged.
+  UNVERIFIED until the next launch.

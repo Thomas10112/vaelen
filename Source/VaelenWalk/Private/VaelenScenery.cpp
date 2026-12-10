@@ -339,13 +339,15 @@ void AVaelenScenery::DrawWater(const Vaelen::Scene::Ground& G)
 			Colours.Add(Colour);
 			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 		}
-		// The same winding as the ground's (Terrain.h): counter-clockwise from above.
+		// The ground's winding AS UPLOADED (VaelenLand's AddTriangles, S5):
+		// clockwise from above in the map's frame, which Unreal draws from
+		// above. The kernel's counter-clockwise was culled - sea and ground.
 		Triangles.Add(First);
+		Triangles.Add(First + 2);
 		Triangles.Add(First + 1);
-		Triangles.Add(First + 2);
 		Triangles.Add(First);
-		Triangles.Add(First + 2);
 		Triangles.Add(First + 3);
+		Triangles.Add(First + 2);
 	};
 	// The sea: one plane at 0 over the whole map, half a tile past its edge.
 	Quad(-C / 2.0, -C / 2.0, (G.Width - 0.5) * C, (G.Height - 0.5) * C, 0.0, FLinearColor(0.10f, 0.25f, 0.45f, 1.0f));
