@@ -9984,3 +9984,12 @@ roll -90. The whole log of the first launch, read end to end:
   swaps each triangle's last two corners (`AddTriangles`, VaelenLand.cpp) and
   the water quads follow; the kernel's lists and digests are unchanged.
   UNVERIFIED until the next launch.
+- d80f7d5 CONFIRMED (S5, 10:39): the ground and the hills draw from above,
+  sun, shadows and all. The winding belief is settled the other way.
+- Then two looks: the grass a black spike against a low sun (its normal
+  lies flat, the face to the eye its unlit back) - M_Leaf now takes world
+  up as its normal (`bTangentSpaceNormal` off), so the commandlet must
+  write M_Leaf again; and squares of tile colour 250 m across with hard
+  edges - the upload softens the colours over half a tile each way
+  (`SoftColours`, UE side only; a faint seam where chunks meet).
+  UNVERIFIED until the next launch.

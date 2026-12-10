@@ -190,6 +190,13 @@ namespace
 		M->BlendMode = BLEND_Masked;
 		M->TwoSided = true;
 		M->bUsedWithInstancedStaticMeshes = true;
+		// Lit as the ground it stands on (S5, 2026-12-10): a blade's own
+		// normal lies flat, so against a low sun the face turned to the eye
+		// was its back and every blade a black spike. The normal is the
+		// world's up instead, in world space - the grass takes the light the
+		// ground under it takes, from either side.
+		M->bTangentSpaceNormal = false;
+		UMaterialExpressionConstant3Vector* Up = Colour(M, FLinearColor(0.0f, 0.0f, 1.0f), -500, -150);
 		// The taper.
 		UMaterialExpressionTextureCoordinate* UV = Node<UMaterialExpressionTextureCoordinate>(M, -1500, 0);
 		UMaterialExpressionComponentMask* U = Node<UMaterialExpressionComponentMask>(M, -1300, -100);
@@ -260,6 +267,7 @@ namespace
 		bOk &= Wire(Channel[2], RGB, TEXT("B"));
 		bOk &= Property(RGB, MP_BaseColor);
 		bOk &= Property(Rough, MP_Roughness);
+		bOk &= Property(Up, MP_Normal);
 		bOk &= Wire(Where, WX, TEXT(""));
 		bOk &= Wire(WX, Phase, TEXT("A"));
 		bOk &= Wire(Phase, Swing, TEXT("A"));

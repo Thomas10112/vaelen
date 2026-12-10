@@ -79,6 +79,71 @@ namespace
 			Into.Add(static_cast<int32>(From[T + 1u]));
 		}
 	}
+
+	/// The vertex colours, softened across tile edges for the eye only. The
+	/// kernel gives every lattice point its tile's colour (Terrain.cpp), so a
+	/// tile's edge is a hard step - S5 (2026-12-10) saw squares of orange and
+	/// green 250 m across. A box average over half a tile each way, in two
+	/// passes along the chunk's rows and columns, clamped at the chunk's edge
+	/// (a faint seam where two chunks meet is the price). The kernel's colours
+	/// and every digest of them stay as they are.
+	void SoftColours(const Vaelen::Scene::TerrainMesh& M, Vaelen::int32 Steps, TArray<FLinearColor>& Into)
+	{
+		const int32 Count = static_cast<int32>(M.Vertices.size());
+		const int32 Across = static_cast<int32>(M.Across);
+		Into.SetNum(Count);
+		if (Count == 0 || Across <= 0 || Count % Across != 0)
+		{
+			return;
+		}
+		const int32 Down = Count / Across;
+		const int32 Stride = M.Stride == 0u ? 1 : static_cast<int32>(M.Stride);
+		const int32 Half = Steps / (2 * Stride);
+		const int32 Reach = Half < 1 ? 1 : Half;
+		// Sums of the 0-255 channels along each row, then down each column.
+		std::vector<int32> Rows(static_cast<size_t>(Count) * 3u, 0);
+		for (int32 J = 0; J < Down; ++J)
+		{
+			for (int32 I = 0; I < Across; ++I)
+			{
+				const int32 From = I - Reach < 0 ? 0 : I - Reach;
+				const int32 To = I + Reach > Across - 1 ? Across - 1 : I + Reach;
+				int32 R = 0, G = 0, B = 0;
+				for (int32 K = From; K <= To; ++K)
+				{
+					const Vaelen::Scene::TerrainVertex& V = M.Vertices[static_cast<size_t>(J * Across + K)];
+					R += V.R;
+					G += V.G;
+					B += V.B;
+				}
+				const int32 N = To - From + 1;
+				const size_t At = static_cast<size_t>(J * Across + I) * 3u;
+				Rows[At] = R / N;
+				Rows[At + 1u] = G / N;
+				Rows[At + 2u] = B / N;
+			}
+		}
+		for (int32 J = 0; J < Down; ++J)
+		{
+			const int32 From = J - Reach < 0 ? 0 : J - Reach;
+			const int32 To = J + Reach > Down - 1 ? Down - 1 : J + Reach;
+			const int32 N = To - From + 1;
+			for (int32 I = 0; I < Across; ++I)
+			{
+				int32 R = 0, G = 0, B = 0;
+				for (int32 K = From; K <= To; ++K)
+				{
+					const size_t At = static_cast<size_t>(K * Across + I) * 3u;
+					R += Rows[At];
+					G += Rows[At + 1u];
+					B += Rows[At + 2u];
+				}
+				Into[J * Across + I] =
+					FLinearColor(static_cast<float>(R / N) / 255.0f, static_cast<float>(G / N) / 255.0f,
+								 static_cast<float>(B / N) / 255.0f, 1.0f);
+			}
+		}
+	}
 } // namespace
 
 bool AVaelenLand::Build(const Vaelen::Scene::Ground& G, const Vaelen::View::ClimateView& Climate, uint32 Region)
@@ -174,11 +239,10 @@ void AVaelenLand::Upload(const Vaelen::Scene::Ground& G, const Vaelen::View::Cli
 		Normals.Add(FVector(static_cast<double>(V.NX) / 32767.0, static_cast<double>(V.NY) / 32767.0,
 							static_cast<double>(V.NZ) / 32767.0));
 		UV0.Add(FVector2D(static_cast<double>(V.X) / Tile, static_cast<double>(V.Y) / Tile));
-		Colours.Add(FLinearColor(static_cast<float>(V.R) / 255.0f, static_cast<float>(V.G) / 255.0f,
-								 static_cast<float>(V.B) / 255.0f, 1.0f));
 		Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 	}
 	AddTriangles(Cut.Triangles, Triangles);
+	SoftColours(Cut, G.Scale.Steps, Colours);
 	Mesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, Normals, UV0, Colours, Tangents, Near);
 	// A material PER SECTION (19.11b): a procedural mesh takes one for each,
 	// and a section without one is drawn with the engine's default, which
@@ -224,11 +288,10 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 			Normals.Add(FVector(static_cast<double>(V.NX) / 32767.0, static_cast<double>(V.NY) / 32767.0,
 								static_cast<double>(V.NZ) / 32767.0));
 			UV0.Add(FVector2D(static_cast<double>(V.X) / Tile, static_cast<double>(V.Y) / Tile));
-			Colours.Add(FLinearColor(static_cast<float>(V.R) / 255.0f, static_cast<float>(V.G) / 255.0f,
-									 static_cast<float>(V.B) / 255.0f, 1.0f));
 			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 		}
 		AddTriangles(Snowed.Triangles, Triangles);
+		SoftColours(Snowed, G.Scale.Steps, Colours);
 		Mesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, Normals, UV0, Colours, Tangents, true);
 		Mesh->SetMaterial(Section, PaintFor());
 	}
