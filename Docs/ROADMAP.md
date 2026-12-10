@@ -9959,3 +9959,20 @@ roll -90. The whole log of the first launch, read end to end:
 | `different number of vertices [Previous: 16641, New: 0]`, four a day | UE 5.6's UpdateMeshSection applies nothing when the count differs, an empty array included: the snow never repainted | `AVaelenLand::Repaint` passes the positions, normals, UVs and tangents again with the colours |
 | every instanced shape black at dawn, the ground lit | Phase 00's provisional Lumen, Nanite, virtual textures and distance fields on an SM5 T400 | DefaultEngine.ini: no dynamic GI, SSR, no VSM, Nanite, VT or distance fields |
 | `VaelenWalker_0 is stuck ... Component:FenceWalls` | the walker at the region's fence, by design (19.11b) | none |
+
+### S5, third launch (0b1567e, new NVIDIA driver 621.47), 2026-12-10
+
+- Dark scene explained: the sun follows the hours SPENT in the day
+  (`Scene::SunOf`), not the days. Space opens a new day at dawn (16 of 16
+  hours left), elevation 0, so only the night's sky light. One hour spent
+  (speak) lit the scene. Not a bug; the walk opening at dawn is a design
+  question still open.
+- `viewmode unlit`: the near ground was not drawn at all after the first
+  turned day (the sky under the horizon showed where the walker stood),
+  while the far chunks were. The full-array `UpdateMeshSection_LinearColor`
+  of 0b1567e is the cause; `Repaint` now re-creates each near section as
+  `Upload` does, at the cost of one collision cook per near chunk per day.
+- Grass: green under `viewmode unlit`, black when lit - its colour reaches
+  the material, the light does not. Open; needs a lit screenshot at a high
+  sun once the ground draws again.
+- `stat unit`: Frame 28-33 ms lit (GPU-bound), 5.5 ms unlit.

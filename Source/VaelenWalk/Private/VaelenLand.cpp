@@ -172,15 +172,17 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 	{
 		return;
 	}
-	// The near chunks' colours again, snow and all, in place: the section's
-	// vertices stand and its collision is not re-cooked (19.11b: clearing and
-	// re-creating each near section cost two cooks of every near chunk, per
-	// chunk, per day). Painted on a copy of the mesh kept at Build - the
-	// chunk is not built again (the review of 2026-09-27). The positions are
-	// passed again, unchanged: UE 5.6's UpdateMeshSection applies NOTHING when
-	// the vertex count differs from the section's, an empty array included
-	// (S5, 2026-12-10: "different number of vertices [Previous: 16641, New:
-	// 0]" four times a day, and the snow never repainted).
+	// The near chunks' colours again, snow and all, painted on a copy of the
+	// bare mesh kept at Build - the chunk is not built again (the review of
+	// 2026-09-27). Each near section is CREATED again, as Upload creates it,
+	// collision and all. S5 (2026-12-10) saw both in-place updates fail on
+	// UE 5.6: with empty position arrays the update applied nothing ("different
+	// number of vertices [Previous: 16641, New: 0]", the snow never repainted),
+	// and with every array full (0b1567e) the near ground stopped drawing at
+	// the first turned day - viewmode unlit showed the sky under the horizon
+	// where the walker stood, the walker still standing on its collision. The
+	// price is the one 19.11b paid to avoid: every section re-created re-cooks
+	// the near collision, so a turned day costs one cook per near chunk.
 	const double Tile = static_cast<double>(G.Scale.CmPerTile);
 	for (int32 Section = 0; Section < NearChunks.Num() && Section < NearMeshes.Num(); ++Section)
 	{
@@ -191,6 +193,7 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 		Vaelen::Scene::TerrainMesh Snowed = NearMeshes[Section];
 		Vaelen::Scene::ApplyClimate(G, Climate, Snowed);
 		TArray<FVector> Vertices;
+		TArray<int32> Triangles;
 		TArray<FVector> Normals;
 		TArray<FVector2D> UV0;
 		TArray<FLinearColor> Colours;
@@ -205,7 +208,12 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 									 static_cast<float>(V.B) / 255.0f, 1.0f));
 			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 		}
-		Mesh->UpdateMeshSection_LinearColor(Section, Vertices, Normals, UV0, Colours, Tangents);
+		for (const Vaelen::uint32 Index : Snowed.Triangles)
+		{
+			Triangles.Add(static_cast<int32>(Index));
+		}
+		Mesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, Normals, UV0, Colours, Tangents, true);
+		Mesh->SetMaterial(Section, PaintFor());
 	}
 }
 
