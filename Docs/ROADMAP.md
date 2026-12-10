@@ -9913,3 +9913,13 @@ commit `kernel-ci.yml` runs on `workflow_dispatch` only (the owner's call:
 the goal is now the packaged build, section 27 steps 8 and 10). A phase gate
 that names "the CI matrix" (section 2, clause 1) is met by a run started by
 hand from the Actions tab on the commit to be certified.
+### S5 build, first error, 2026-12-10: the custom data's default is `ConstDefaultValue`
+The owner's editor build of 2fdea78 (re-cloned to `C:\Dev\vaelen`, engine
+`C:\Program Files\Epic Games\UE_5.6`, MSVC 14.51) stopped in
+`VaelenMaterialsCommandlet.cpp(210)`: in UE 5.6
+`UMaterialExpressionPerInstanceCustomData::DefaultValue` is an
+`FExpressionInput` (a pin), and the constant fallback is `ConstDefaultValue`.
+Both writes (M_Flat, M_Leaf) now set `ConstDefaultValue`. Editor-only code:
+the headless parse never sees this file, so no shim name moves. Two earlier
+non-code stops on the same sitting, for the record: a stale `VAELEN_UE_ROOT`
+pointing at the old engine folder, and Live Coding held by an open editor.

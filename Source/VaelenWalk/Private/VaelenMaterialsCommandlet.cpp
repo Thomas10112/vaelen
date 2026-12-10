@@ -153,7 +153,7 @@ namespace
 		{
 			Channel[I] = Node<UMaterialExpressionPerInstanceCustomData>(M, -900, -200 + 150 * I);
 			Channel[I]->DataIndex = I;
-			Channel[I]->DefaultValue = 0.5f;
+			Channel[I]->ConstDefaultValue = 0.5f;
 		}
 		UMaterialExpressionAppendVector* RG = Node<UMaterialExpressionAppendVector>(M, -700, -150);
 		UMaterialExpressionAppendVector* RGB = Node<UMaterialExpressionAppendVector>(M, -500, -100);
@@ -207,7 +207,7 @@ namespace
 		{
 			Channel[I] = Node<UMaterialExpressionPerInstanceCustomData>(M, -900, -500 + 150 * I);
 			Channel[I]->DataIndex = I;
-			Channel[I]->DefaultValue = 0.5f;
+			Channel[I]->ConstDefaultValue = 0.5f;
 		}
 		UMaterialExpressionAppendVector* RG = Node<UMaterialExpressionAppendVector>(M, -700, -450);
 		UMaterialExpressionAppendVector* RGB = Node<UMaterialExpressionAppendVector>(M, -500, -400);
