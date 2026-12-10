@@ -14,6 +14,8 @@ class UPrimitiveComponent : public USceneComponent
 public:
 	void SetCollisionEnabled(ECollisionEnabled Enabled);
 	void SetCastShadow(bool bCast);
+	/// S5 BELIEF: UActorComponent's in the engine, reached here through it.
+	void SetCanEverAffectNavigation(bool bRelevant);
 	/// 19.11b BELIEF: per channel, for the whole component.
 	void SetCollisionResponseToChannel(ECollisionChannel Channel, ECollisionResponse NewResponse);
 };

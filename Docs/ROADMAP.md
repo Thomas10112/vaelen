@@ -9949,3 +9949,13 @@ screenshots:
 | "LIGHTING NEEDS TO BE REBUILT (1 unbuilt object)" | the sky light's default mobility, Stationary | the sky light Movable (`AVaelenSky`) |
 The scene is dark at launch by design (day 0 opens at dawn, two lux); the
 Look lines, `stat unit` and the two shots are still to come back.
+### S5, second launch (d007853), 2026-12-10: the log read, five fixes (23.08)
+The grass stood upright and upside down (roll 90 put V's zero at the top):
+roll -90. The whole log of the first launch, read end to end:
+| the log | cause | fix |
+|---|---|---|
+| `Console object named 'Vaelen.Look' already exists` | VaelenGame's host command (15.x) had the name; the walk's look level never registered | the walk's is `Vaelen.Graphics [0-2]`; its log line is still `LogVaelenLook` |
+| `Ensure condition failed ... InstancedStaticMeshComponent.h [Line: 128]` from `AVaelenScenery::Draw` through NavigationSystem | every instance cleared and re-added each day reached the navigation octree | the scenery's instanced components `SetCanEverAffectNavigation(false)` (one shim belief, 23.08) |
+| `different number of vertices [Previous: 16641, New: 0]`, four a day | UE 5.6's UpdateMeshSection applies nothing when the count differs, an empty array included: the snow never repainted | `AVaelenLand::Repaint` passes the positions, normals, UVs and tangents again with the colours |
+| every instanced shape black at dawn, the ground lit | Phase 00's provisional Lumen, Nanite, virtual textures and distance fields on an SM5 T400 | DefaultEngine.ini: no dynamic GI, SSR, no VSM, Nanite, VT or distance fields |
+| `VaelenWalker_0 is stuck ... Component:FenceWalls` | the walker at the region's fence, by design (19.11b) | none |

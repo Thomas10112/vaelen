@@ -33,3 +33,4 @@
 
 # 2026-12-10: build b1210 (44bbb38, sitting S5) compiled the whole engine tree, Phase 23 included -
 # every belief listed for 23.01-23.07 was SEEN by it and is dropped here, the ledger's rule.
+SetCanEverAffectNavigation               23.08  UActorComponent::SetCanEverAffectNavigation, the scenery's instanced shapes kept out of navigation

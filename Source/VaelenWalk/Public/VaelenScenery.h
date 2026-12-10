@@ -62,7 +62,7 @@ public:
 	/// replanted when the walker has moved 20 m from where they were
 	/// planted, by the ONE presentation clock of the walk (a half-second
 	/// looping timer that reads the walker's position and nothing of the
-	/// world). At most GrassCap blades. Off at Vaelen.Look 0.
+	/// world). At most GrassCap blades. Off at Vaelen.Graphics 0.
 	void SetGrass(bool bOn);
 	bool Grass() const { return bGrass; }
 	static constexpr int32 GrassCap = 6000;

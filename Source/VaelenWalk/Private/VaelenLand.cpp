@@ -176,12 +176,12 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 	// vertices stand and its collision is not re-cooked (19.11b: clearing and
 	// re-creating each near section cost two cooks of every near chunk, per
 	// chunk, per day). Painted on a copy of the mesh kept at Build - the
-	// chunk is not built again (the review of 2026-09-27). Colours alone:
-	// empty arrays are not applied and the positions stand (the engine's
-	// UpdateMeshSection).
-	const TArray<FVector> NoVertices;
-	const TArray<FVector2D> NoUV;
-	const TArray<FProcMeshTangent> NoTangents;
+	// chunk is not built again (the review of 2026-09-27). The positions are
+	// passed again, unchanged: UE 5.6's UpdateMeshSection applies NOTHING when
+	// the vertex count differs from the section's, an empty array included
+	// (S5, 2026-12-10: "different number of vertices [Previous: 16641, New:
+	// 0]" four times a day, and the snow never repainted).
+	const double Tile = static_cast<double>(G.Scale.CmPerTile);
 	for (int32 Section = 0; Section < NearChunks.Num() && Section < NearMeshes.Num(); ++Section)
 	{
 		if (NearChunks[Section] == 0u || NearMeshes[Section].Vertices.empty())
@@ -190,13 +190,22 @@ void AVaelenLand::Repaint(const Vaelen::Scene::Ground& G, const Vaelen::View::Cl
 		}
 		Vaelen::Scene::TerrainMesh Snowed = NearMeshes[Section];
 		Vaelen::Scene::ApplyClimate(G, Climate, Snowed);
+		TArray<FVector> Vertices;
+		TArray<FVector> Normals;
+		TArray<FVector2D> UV0;
 		TArray<FLinearColor> Colours;
+		TArray<FProcMeshTangent> Tangents;
 		for (const Vaelen::Scene::TerrainVertex& V : Snowed.Vertices)
 		{
+			Vertices.Add(FVector(static_cast<double>(V.X), static_cast<double>(V.Y), static_cast<double>(V.Z)));
+			Normals.Add(FVector(static_cast<double>(V.NX) / 32767.0, static_cast<double>(V.NY) / 32767.0,
+								static_cast<double>(V.NZ) / 32767.0));
+			UV0.Add(FVector2D(static_cast<double>(V.X) / Tile, static_cast<double>(V.Y) / Tile));
 			Colours.Add(FLinearColor(static_cast<float>(V.R) / 255.0f, static_cast<float>(V.G) / 255.0f,
 									 static_cast<float>(V.B) / 255.0f, 1.0f));
+			Tangents.Add(FProcMeshTangent(1.0f, 0.0f, 0.0f));
 		}
-		Mesh->UpdateMeshSection_LinearColor(Section, NoVertices, NoVertices, NoUV, Colours, NoTangents);
+		Mesh->UpdateMeshSection_LinearColor(Section, Vertices, Normals, UV0, Colours, Tangents);
 	}
 }
 

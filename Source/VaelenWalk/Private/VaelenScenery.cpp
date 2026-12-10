@@ -43,6 +43,10 @@ namespace
 			bFound = false;
 		}
 		Made->SetCollisionEnabled(bCollide ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		// Nothing here walks by navigation; and the navigation system,
+		// told of every instance cleared and re-added at each day's Draw,
+		// tripped an ensure in InstancedStaticMeshComponent.h (S5).
+		Made->SetCanEverAffectNavigation(false);
 		return Made;
 	}
 
@@ -551,10 +555,11 @@ void AVaelenScenery::Regrow()
 			// its V runs up the blade - M_Leaf tapers and bends along V - as
 			// tall as Height, a quarter as wide; the second turned a right
 			// angle. S5 (2026-12-10) saw pitch 90: V lay along the ground and
-			// every blade was a triangle on its side.
+			// every blade was a triangle on its side; then roll 90: upright and
+			// upside down, the tip in the ground. Roll -90.
 			for (int32 Cross = 0; Cross < 2; ++Cross)
 			{
-				const FTransform Where(FRotator(0.0, Yaw + 90.0 * Cross, 90.0), FVector(X, Y, Z + Height * 50.0),
+				const FTransform Where(FRotator(0.0, Yaw + 90.0 * Cross, -90.0), FVector(X, Y, Z + Height * 50.0),
 									   FVector(Height * 0.25, Height, 1.0));
 				const int32 Index = Blades->AddInstance(Where);
 				Blades->SetCustomDataValue(Index, 0, Tint.R);

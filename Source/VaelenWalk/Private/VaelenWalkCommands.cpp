@@ -413,9 +413,12 @@ namespace
 												   "the log. Vaelen.Shot <name>"),
 											  FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Shot));
 
-	FAutoConsoleCommandWithWorldAndArgs GLook(TEXT("Vaelen.Look"),
+	// Vaelen.Graphics, not Vaelen.Look: VaelenGame's host command took that
+	// name in 15.x and the engine kept the first registered (S5's log:
+	// "Console object named 'Vaelen.Look' already exists").
+	FAutoConsoleCommandWithWorldAndArgs GLook(TEXT("Vaelen.Graphics"),
 											  TEXT("The look level of the sky, 0 (the T400 at ground level) to 2 (the "
-												   "full air), and what it set. Vaelen.Look [level]"),
+												   "full air), and what it set. Vaelen.Graphics [level]"),
 											  FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Look));
 
 	FAutoConsoleCommandWithWorldAndArgs GScene(TEXT("Vaelen.Scene"),

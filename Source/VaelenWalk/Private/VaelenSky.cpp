@@ -18,7 +18,7 @@
 
 namespace
 {
-	/// The grade's five settings per look level (23.03): what Vaelen.Look prints.
+	/// The grade's five settings per look level (23.03): what Vaelen.Graphics prints.
 	constexpr float AmbientOcclusionOf(int32 Level)
 	{
 		return Level == 0 ? 0.0f : 0.6f;
@@ -85,7 +85,7 @@ AVaelenSky::AVaelenSky()
 	Grade->Settings.ColorContrast = FVector4(1.1, 1.1, 1.1, 1.1);
 	// The clouds (23.03): the engine's own simple cloud material, which ships
 	// with every UE 5.6 install (Tools/check_cook.py holds the package to it);
-	// a layer from 2 km up, 4 km thick. Hidden until Vaelen.Look 2.
+	// a layer from 2 km up, 4 km thick. Hidden until Vaelen.Graphics 2.
 	Clouds = CreateDefaultSubobject<UVolumetricCloudComponent>(TEXT("Clouds"));
 	Clouds->SetupAttachment(Sun);
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> CloudMaterial(

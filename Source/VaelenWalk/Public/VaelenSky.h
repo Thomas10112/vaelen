@@ -29,7 +29,7 @@ class USkyAtmosphereComponent;
 class USkyLightComponent;
 class UVolumetricCloudComponent;
 
-/// What one look level sets, so Vaelen.Look can print what it did rather than
+/// What one look level sets, so Vaelen.Graphics can print what it did rather than
 /// what it meant to.
 struct FVaelenLook
 {
